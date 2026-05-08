@@ -1,0 +1,36 @@
+{
+  "entities": {
+    "UserPortfolioData": {
+      "title": "User Portfolio Data",
+      "description": "Stores user's portfolio, transactions, and cash balance",
+      "type": "object",
+      "properties": {
+        "cashCNY": {
+          "type": "number",
+          "description": "Available cash in CNY"
+        },
+        "globalRealizedPnL": {
+          "type": "number",
+          "description": "Total realized Profit/Loss globally"
+        },
+        "portfolio": {
+          "type": "array",
+          "description": "List of active assets"
+        },
+        "transactions": {
+          "type": "array",
+          "description": "List of historical transactions"
+        }
+      },
+      "required": ["cashCNY", "globalRealizedPnL", "portfolio", "transactions"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserPortfolioData"
+      },
+      "description": "Stores individual user's data keyed by their authentication UID"
+    }
+  }
+}
