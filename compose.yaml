@@ -1,0 +1,22 @@
+services:
+  wealth-board:
+    build: .
+    container_name: personal-wealth-board
+    restart: unless-stopped
+    ports:
+      - "3100:3000"
+    environment:
+      TZ: Asia/Shanghai
+      WATCHLIST_FILE: /data/watchlist.json
+      WATCHLIST_AUTO_REFRESH: "true"
+      WATCHLIST_REFRESH_INTERVAL_HOURS: "24"
+      MATRIXPORT_API_KEY: ${MATRIXPORT_API_KEY:-}
+      MATRIXPORT_SECRET_KEY: ${MATRIXPORT_SECRET_KEY:-}
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

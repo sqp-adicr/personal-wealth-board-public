@@ -1,287 +1,137 @@
-# Personal Wealth Dashboard
+# Personal Wealth Board
 
-A personal investment dashboard for tracking assets across markets and platforms. The app is built with React, Vite, Express, and Firebase. It supports Google sign-in, stores user portfolio data in Firestore, and fetches market prices and exchange rates through server-side API routes.
+A self-hosted, single-user investment dashboard built with React, TypeScript,
+Vite, and Express. Portfolio data stays in a local JSON data directory; no
+personal holdings or broker credentials are included in this repository.
 
 ## Features
 
-- Track stocks, funds, crypto assets, precious metals, and other holdings
-- View allocation by asset, sector, currency, and platform
-- Record buy and sell transactions
-- Track realized and unrealized profit and loss
-- Save portfolio data to Firebase Firestore
-- Sign in with Google
-- Fetch live prices and exchange rates through Yahoo Finance
+- Multi-market holdings with live prices and CNY conversion
+- Daily, total, historical P&L, and total-assets charts
+- Zoom and horizontal drag support for long history charts
+- Read-only IBKR portfolio integration through the local TWS/Gateway API
+- BIT/Matrixport position, order, and available-cash synchronization
+- Cash breakdown for IBKR, BIT, and manually managed bank cash
+- Automatic background refresh with cached-first page loading
+- Option contract multipliers and merged holdings by canonical ticker
+- Earnings watchlist and SK hynix ADR premium history
+- Local transaction history, cash ledger, and historical recalculation tools
 
-## Tech Stack
+## Privacy model
 
-- React 19
-- Vite
-- TypeScript
-- Tailwind CSS
-- Express
-- Firebase Authentication
-- Firebase Firestore
+The repository contains application code and empty configuration examples only.
+The following stay local and are ignored by Git:
 
-## Prerequisites
+- `.env` and all real API credentials
+- `data/`, including holdings, transaction history, balances, broker caches,
+  account identifiers, and logs
+- `watchlist.seed.json`, which may contain a personal watchlist
+- machine-specific deployment files, reports, backups, and diagnostic output
 
-Before you start, make sure you have:
+Never put real keys or account identifiers into the tracked example files.
 
-- Node.js 18 or later
+> [!WARNING]
+> This is a single-user local service and does not include an application login
+> layer. Do not expose it directly to the public Internet. Keep it behind a
+> trusted LAN, VPN/Tailscale connection, or an authenticated reverse proxy.
+
+## Requirements
+
+- Node.js 22 or later
 - npm
-- A Firebase project
-- A Google account
+- Docker Desktop for the recommended self-hosted deployment
+- Optional: IB Gateway or TWS for IBKR synchronization
 
-## 1. Install Dependencies
-
-```bash
-npm install
-```
-
-## 2. Create a Firebase Project
-
-1. Open [Firebase Console](https://console.firebase.google.com/)
-2. Create a new Firebase project
-3. Add a Web App to the project
-4. Open Project settings and find the Firebase SDK configuration for your Web App
-
-The configuration should look similar to this:
-
-```js
-const firebaseConfig = {
-  apiKey: "xxx",
-  authDomain: "xxx.firebaseapp.com",
-  projectId: "xxx",
-  storageBucket: "xxx.appspot.com",
-  messagingSenderId: "xxx",
-  appId: "xxx",
-  measurementId: "xxx"
-};
-```
-
-## 3. Configure Firebase
-
-This project reads Firebase settings from `firebase-applet-config.json` in the project root.
-
-Copy the example config file:
+## Local development
 
 ```bash
-cp firebase-applet-config.example.json firebase-applet-config.json
-```
-
-Then fill in your Firebase parameters:
-
-```json
-{
-  "projectId": "your-project-id",
-  "appId": "your-app-id",
-  "apiKey": "your-firebase-web-api-key",
-  "authDomain": "your-project.firebaseapp.com",
-  "firestoreDatabaseId": "(default)",
-  "storageBucket": "your-project.appspot.com",
-  "messagingSenderId": "your-sender-id",
-  "measurementId": ""
-}
-```
-
-Config fields:
-
-| Field | Description |
-| --- | --- |
-| `projectId` | Your Firebase project ID |
-| `appId` | Your Firebase Web App ID |
-| `apiKey` | Your Firebase Web API key |
-| `authDomain` | Firebase Authentication domain |
-| `firestoreDatabaseId` | Firestore database ID, usually `(default)` |
-| `storageBucket` | Firebase Storage bucket |
-| `messagingSenderId` | Firebase messaging sender ID |
-| `measurementId` | Google Analytics measurement ID. Leave it empty if Analytics is not enabled |
-
-Do not commit your real `firebase-applet-config.json` when open-sourcing the project. Commit only `firebase-applet-config.example.json`.
-
-## 4. Enable Google Sign-In
-
-1. Open Authentication in Firebase Console
-2. Click Get started
-3. Open the Sign-in method tab
-4. Enable Google sign-in
-5. Set the Project support email
-6. Save the configuration
-
-If you deploy the app to a production domain, add that domain to the Authorized domains list in Firebase Authentication.
-
-## 5. Create a Firestore Database
-
-1. Open Firestore Database in Firebase Console
-2. Click Create database
-3. Choose either production mode or test mode. The rules in this repository can be published afterward
-4. Select a database location
-5. Create the database
-
-If you use the default Firestore database, keep this value in `firebase-applet-config.json`:
-
-```json
-"firestoreDatabaseId": "(default)"
-```
-
-## 6. Configure Firestore Security Rules
-
-This repository includes `firestore.rules`. The rules restrict each signed-in user to their own document:
-
-```txt
-users/{userId}
-```
-
-The `userId` must match the current Firebase Auth UID.
-
-You can copy the contents of `firestore.rules` into the Firestore Rules page in Firebase Console and publish them manually.
-
-You can also deploy the rules with Firebase CLI:
-
-```bash
-npm install -g firebase-tools
-firebase login
-firebase init firestore
-firebase deploy --only firestore:rules
-```
-
-When `firebase init firestore` asks for the rules file path, choose:
-
-```txt
-firestore.rules
-```
-
-## 7. Run Locally
-
-```bash
+npm ci
+cp .env.example .env
 npm run dev
 ```
 
-Then open:
+Open `http://localhost:3000`.
 
-```txt
-http://localhost:3000
-```
-
-When the app opens, sign in with Google first. After sign-in, your data will be saved to the `users/{uid}` document in Firestore.
-
-## 8. Add Your First Asset
-
-After the app is deployed and you have signed in, the dashboard starts without any personal portfolio data.
-
-Click the `Add New Asset` button in the top-right corner to add an asset. Fill in:
-
-- Asset Name
-- Ticker
-- Sector
-- Platform
-- Currency
-- Quantity
-- Cost Price
-
-After submitting the form, the asset will appear in the dashboard and will be saved to Firebase automatically.
-
-Common ticker examples:
-
-| Market | Examples |
-| --- | --- |
-| US stocks | `AAPL`, `MSFT`, `NVDA` |
-| China A-shares | `600519`, `000001`, `300750` |
-| Hong Kong stocks | `0700`, `9988` |
-| Crypto | `BTC`, `ETH`, `SOL` |
-| Gold ETF | `GLD` |
-
-The backend will try to normalize some Yahoo Finance symbols automatically, such as `.SS` / `.SZ` for China A-shares, `.HK` for Hong Kong stocks, and `-USD` for crypto assets.
-
-## 9. Build for Production
+Useful checks:
 
 ```bash
+npm run lint
 npm run build
 ```
 
-The production build will be generated in the `dist` directory.
+## Docker deployment
 
-Preview the production build locally:
-
-```bash
-npm run preview
-```
-
-## 10. Deployment
-
-This project includes an Express server. The server:
-
-- Serves the frontend production build
-- Provides the `/api/prices` endpoint for Yahoo Finance price data
-- Provides the `/api/rates` endpoint for exchange rates
-
-Deploy the app to a platform that supports Node.js services, such as:
-
-- Render
-- Railway
-- Fly.io
-- Google Cloud Run
-- A self-hosted VPS
-
-A typical deployment command sequence is:
+Copy `.env.example` to `.env`, add credentials only in the local `.env`, then
+run:
 
 ```bash
-npm install
-npm run build
-npm start
+docker compose up -d --build
 ```
 
-The server listens on:
+The dashboard is available at `http://localhost:3100`. Persistent application
+state is stored under `data/`, which is mounted into the container and excluded
+from Git.
 
-```txt
-3000
+On macOS, the helper script performs the same build:
+
+```bash
+bash deploy/install-macos.sh
 ```
 
-If your hosting provider requires the app to read the `PORT` environment variable, update the port configuration in `server.ts`.
+## BIT/Matrixport integration
 
-## Troubleshooting
+Set the following values in the local `.env` file:
 
-### Sign-in works, but data cannot be read or saved
-
-Check that:
-
-- `firebase-applet-config.json` contains the correct Firebase config
-- Google sign-in is enabled in Firebase Authentication
-- Your production domain is listed in Authorized domains
-- Firestore Database has been created
-- Firestore security rules have been published
-
-### The console shows `Firebase client is offline`
-
-This usually means the Firebase config is incorrect, the project ID is wrong, Firestore has not been created, or the app cannot connect to Firebase from the current network.
-
-### Assets are added, but live prices do not update
-
-Make sure the Express server is running. Live prices and exchange rates depend on:
-
-```txt
-/api/prices
-/api/rates
+```dotenv
+MATRIXPORT_API_KEY=
+MATRIXPORT_SECRET_KEY=
 ```
 
-If you deploy only the static frontend without the Express server, live price and exchange-rate fetching may not work.
+The server signs requests locally. Credentials are never returned to the
+browser or saved in portfolio data.
 
-## Data Model
+## IBKR integration
 
-User data is stored in Firestore at:
+Copy the empty example into the ignored data directory:
 
-```txt
-users/{uid}
+```bash
+mkdir -p data
+cp ibkr-config.example.json data/ibkr-config.json
 ```
 
-Main fields:
+Enable the integration in the copied file after IB Gateway/TWS is running with
+read-only Socket API access. The default live Gateway port is `4001`.
 
-```ts
-{
-  cashCNY: number;
-  globalRealizedPnL: number;
-  portfolio: Asset[];
-  transactions: Transaction[];
-}
+Run the synchronizer from the same machine as IB Gateway/TWS:
+
+```bash
+node scripts/ibkr-sync.mjs
 ```
 
-Each signed-in user can only access their own document.
+Schedule that command with the operating system's service manager at the
+desired interval. It writes only to the ignored `data/` directory. The web app
+uses the cached snapshot immediately and refreshes broker state in the
+background.
+
+## Watchlist
+
+`watchlist.seed.example.json` is intentionally empty. To provide a private seed,
+copy it to `watchlist.seed.json` and populate that ignored file locally. Runtime
+changes are saved to `data/watchlist.json`.
+
+The standalone watchlist service can be started with:
+
+```bash
+docker compose -f compose.watchlist.yaml up -d --build
+```
+
+It is then available at `http://localhost:3200`.
+
+## Data and backups
+
+The main file is `data/data.json`. Broker caches, status files, watchlist data,
+and logs live in the same ignored directory. Back up that directory separately
+and never commit it to source control.
+
+Writes to the main data API use a temporary file followed by an atomic rename
+to reduce the chance of corruption during an interrupted save.
