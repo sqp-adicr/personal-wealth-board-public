@@ -1,0 +1,24 @@
+services:
+  watchlist:
+    build:
+      context: .
+      args:
+        VITE_WATCHLIST_STANDALONE: "true"
+    container_name: earnings-watchlist
+    restart: unless-stopped
+    ports:
+      - "3200:3000"
+    environment:
+      TZ: Asia/Shanghai
+      DATA_FILE: /data/app.json
+      WATCHLIST_FILE: /data/watchlist.json
+      WATCHLIST_AUTO_REFRESH: "true"
+      WATCHLIST_REFRESH_INTERVAL_HOURS: "24"
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

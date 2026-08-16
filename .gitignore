@@ -6,13 +6,22 @@ coverage/
 *.log
 .env*
 !.env.example
-.env
-.env.local
-.env.*.local
-
 firebase-applet-config.json
+data/
+.deploy/
 
-node_modules
-dist
-build
-.DS_Store
+# Local operational context and machine-specific artifacts
+/AGENTS.md
+/.codex-note-*/
+/Clash.Verge_*.dmg
+/outputs/
+/deploy/com.personalwealthboard.ibkr-sync.plist
+
+# Personal watchlist seed; publish only the empty example
+/watchlist.seed.json
+
+# One-off account probes and personal data migrations
+/scripts/probe-*.mjs
+/scripts/rebuild-available-cash-ledger.mjs
+/scripts/reconcile-bit-history.mjs
+/scripts/restore-pre-ibkr-balance-snapshots.mjs
